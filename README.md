@@ -38,7 +38,7 @@ event.go, collector.go,        domain: Event, EventSource port, the Collector (m
 feed.go, lunch.go,             today/homework/upcoming views, keeps each source's last good events for 24 h),
 weather.go                     FeedProblem, and the lunch and weather ports (+ *_test.go)
 
-webcal/                        adapter: ICS/webcal feeds (SportAdmin, InfoMentor) → []dashboard.Event
+webcal/                        adapter: ICS/webcal feeds (SportAdmin, InfoMentor, SchoolSoft) → []dashboard.Event
 skolmaten/                     adapter: school lunch RSS → dashboard.LunchSource
 smhi/                          adapter: SMHI forecast → dashboard.WeatherSource
 config/                        the JSON config file (sources, school, location)
@@ -74,8 +74,10 @@ written by hand.
 ## Configuration
 
 The app needs a JSON config file (`-config`, required; ADR-0001). Copy `sources.local.example.json` to
-`sources.local.json` and fill it in: one entry per calendar feed (`sportadmin` or `infomentor`, with the owner's name),
-the school lunch RSS URL, and the location for the weather. The feed URLs embed private tokens: `sources.local.json` is
+`sources.local.json` and fill it in: one entry per calendar feed (`sportadmin`, `infomentor` or `schoolsoft`, with the
+owner's name), the school lunch RSS URL(s), and the location for the weather. Lunch takes either one `school` or a
+`schools` list; with several schools each school's dishes are shown under its name. Owners who share a first letter
+are told apart with more letters (Amadeus and Aron show as "Am" and "Ar"). The feed URLs embed private tokens: `sources.local.json` is
 gitignored, must never be committed, and its URLs must never be logged or printed.
 
 ## Running on the dev machine
@@ -90,7 +92,7 @@ go run ./cmd/family-dashboard -config sources.local.json -eink-png /tmp/board.pn
 Flags for the e-paper output: `-eink-png <file>` or `-eink-panel` (with `-cable left|right`, the side of the portrait
 picture where the panel's ribbon cable exits) draw one frame and exit; add `-eink-loop` to keep either up to date until
 SIGINT/SIGTERM (`-eink-fetch-every` 30m, `-eink-full-every` 1h, `-eink-sleep` true). `-eink-panel` only works on the
-Pi (linux/arm).
+Pi (linux/arm or linux/arm64).
 
 ## Running on the Pi
 

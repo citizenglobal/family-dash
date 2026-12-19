@@ -233,10 +233,15 @@ func buildAdapters(cfg config.Config) (*dashboard.Collector, dashboard.LunchSour
 	collector := dashboard.NewCollector(namedSources)
 
 	var lunchSource dashboard.LunchSource
-	if cfg.School.RSSURL == "" {
+	schools := cfg.AllSchools()
+	if len(schools) == 0 {
 		slog.Info("no school lunch feed configured")
 	} else {
-		lunchSource = skolmaten.New(cfg.School.RSSURL, http.DefaultClient)
+		lunches := make(dashboard.SchoolLunches, 0, len(schools))
+		for _, school := range schools {
+			lunches = append(lunches, dashboard.SchoolLunch{School: school.Name, Source: skolmaten.New(school.RSSURL, http.DefaultClient)})
+		}
+		lunchSource = lunches
 	}
 
 	var weatherSource dashboard.WeatherSource
@@ -353,6 +358,8 @@ func buildSource(cfg config.Source) (dashboard.EventSource, error) {
 	case "sportadmin":
 		return webcal.New(cfg.URL, http.DefaultClient), nil
 	case "infomentor":
+		return webcal.New(cfg.URL, http.DefaultClient), nil
+	case "schoolsoft":
 		return webcal.New(cfg.URL, http.DefaultClient), nil
 	default:
 		return nil, fmt.Errorf("config: unknown source type %q for %q", cfg.Type, cfg.Name)

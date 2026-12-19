@@ -69,10 +69,13 @@ type WeatherView struct {
 	Lines       []string
 }
 
-// EventRow is one of today's events.
+// EventRow is one of today's events. Initial is the owner's label (see
+// dashboard.Initials); when empty the renderer uses the owner's first
+// letter.
 type EventRow struct {
 	Time     string
 	Owner    string
+	Initial  string
 	Summary  string
 	Location string
 }
@@ -85,18 +88,20 @@ type HomeworkRow struct {
 }
 
 // HomeworkGroup collects the homework items due for a single owner.
-// Initial is the owner's uppercased first letter, drawn as the row prefix.
+// Initial is the owner's label (see dashboard.Initials), drawn as the row
+// prefix.
 type HomeworkGroup struct {
 	Owner   string
 	Initial string
 	Items   []HomeworkRow
 }
 
-// UpcomingRow is one event in the coming days.
+// UpcomingRow is one event in the coming days. Initial is as in EventRow.
 type UpcomingRow struct {
 	Weekday  string
 	Time     string
 	Owner    string
+	Initial  string
 	Summary  string
 	Location string
 }
@@ -112,6 +117,7 @@ func NewView(events, homeworkEvents, upcomingEvents []dashboard.Event, owners []
 
 	localNow := now.In(loc)
 	_, week := localNow.ISOWeek()
+	initials := dashboard.Initials(owners)
 
 	return View{
 		DateLabel: dateLabel(localNow),
@@ -120,11 +126,11 @@ func NewView(events, homeworkEvents, upcomingEvents []dashboard.Event, owners []
 		Clock:     clockText(now, loc),
 		Weather:   buildWeatherView(weather),
 		Lunch:     lunch,
-		Events:    buildEventRows(events, loc),
-		Homework:  buildHomeworkGroups(homeworkEvents, owners, localNow, loc),
-		Upcoming:  buildUpcomingRows(upcomingEvents, loc),
+		Events:    buildEventRows(events, initials, loc),
+		Homework:  buildHomeworkGroups(homeworkEvents, owners, initials, localNow, loc),
+		Upcoming:  buildUpcomingRows(upcomingEvents, initials, loc),
 
-		FeedNotice: buildFeedNotice(problems, now),
+		FeedNotice: buildFeedNotice(problems, initials, now),
 	}, nil
 }
 
@@ -167,12 +173,13 @@ func buildWeatherView(weather *dashboard.WeatherReading) WeatherView {
 
 // buildEventRows flattens events into display-ready rows, converting times
 // to loc.
-func buildEventRows(events []dashboard.Event, loc *time.Location) []EventRow {
+func buildEventRows(events []dashboard.Event, initials map[string]string, loc *time.Location) []EventRow {
 	rows := make([]EventRow, 0, len(events))
 	for _, e := range events {
 		rows = append(rows, EventRow{
 			Time:     eventTime(e, loc),
 			Owner:    e.Owner,
+			Initial:  initials[e.Owner],
 			Summary:  e.Summary,
 			Location: e.Location,
 		})
@@ -182,7 +189,7 @@ func buildEventRows(events []dashboard.Event, loc *time.Location) []EventRow {
 
 // buildHomeworkGroups groups homeworkEvents by owner, in owners order, with
 // each owner's items sorted by Start and labeled relative to localNow.
-func buildHomeworkGroups(homeworkEvents []dashboard.Event, owners []string, localNow time.Time, loc *time.Location) []HomeworkGroup {
+func buildHomeworkGroups(homeworkEvents []dashboard.Event, owners []string, initials map[string]string, localNow time.Time, loc *time.Location) []HomeworkGroup {
 	eventsByOwner := make(map[string][]dashboard.Event, len(owners))
 	for _, e := range homeworkEvents {
 		eventsByOwner[e.Owner] = append(eventsByOwner[e.Owner], e)
@@ -214,14 +221,14 @@ func buildHomeworkGroups(homeworkEvents []dashboard.Event, owners []string, loca
 				IsProv:   strings.Contains(strings.ToLower(e.Description), "prov"),
 			})
 		}
-		homework = append(homework, HomeworkGroup{Owner: owner, Initial: initial(owner), Items: items})
+		homework = append(homework, HomeworkGroup{Owner: owner, Initial: ownerLabel(initials, owner), Items: items})
 	}
 	return homework
 }
 
 // buildUpcomingRows flattens events into display-ready rows sorted by Start,
 // converting times to loc.
-func buildUpcomingRows(events []dashboard.Event, loc *time.Location) []UpcomingRow {
+func buildUpcomingRows(events []dashboard.Event, initials map[string]string, loc *time.Location) []UpcomingRow {
 	sorted := make([]dashboard.Event, len(events))
 	copy(sorted, events)
 	sort.Slice(sorted, func(i, j int) bool {
@@ -234,6 +241,7 @@ func buildUpcomingRows(events []dashboard.Event, loc *time.Location) []UpcomingR
 			Weekday:  svWeekdayAbbrevs[e.Start.In(loc).Weekday()],
 			Time:     eventTime(e, loc),
 			Owner:    e.Owner,
+			Initial:  initials[e.Owner],
 			Summary:  e.Summary,
 			Location: e.Location,
 		})
@@ -246,7 +254,7 @@ func buildUpcomingRows(events []dashboard.Event, loc *time.Location) []UpcomingR
 // problems. Each part lists every owner's initial once, in first-seen
 // order; a stale owner shows the age of its oldest stale source. now need
 // not be in Stockholm time: only durations (now - LastSuccess) are used.
-func buildFeedNotice(problems []dashboard.FeedProblem, now time.Time) string {
+func buildFeedNotice(problems []dashboard.FeedProblem, initials map[string]string, now time.Time) string {
 	var missing, stale []string
 	oldest := make(map[string]time.Duration)
 	for _, p := range problems {
@@ -267,16 +275,16 @@ func buildFeedNotice(problems []dashboard.FeedProblem, now time.Time) string {
 
 	var parts []string
 	if len(missing) > 0 {
-		initials := make([]string, 0, len(missing))
+		labels := make([]string, 0, len(missing))
 		for _, owner := range missing {
-			initials = append(initials, initial(owner))
+			labels = append(labels, ownerLabel(initials, owner))
 		}
-		parts = append(parts, feedMissingPrefix+strings.Join(initials, feedOwnerSeparator))
+		parts = append(parts, feedMissingPrefix+strings.Join(labels, feedOwnerSeparator))
 	}
 	if len(stale) > 0 {
 		ages := make([]string, 0, len(stale))
 		for _, owner := range stale {
-			ages = append(ages, initial(owner)+" ("+feedAge(oldest[owner])+")")
+			ages = append(ages, ownerLabel(initials, owner)+" ("+feedAge(oldest[owner])+")")
 		}
 		parts = append(parts, feedStalePrefix+strings.Join(ages, feedOwnerSeparator))
 	}
@@ -312,6 +320,15 @@ func dayLabel(offset int, eventDate time.Time) string {
 	default:
 		return strings.ToLower(svWeekdays[eventDate.Weekday()])
 	}
+}
+
+// ownerLabel returns owner's label from initials, or its first letter
+// when initials has none.
+func ownerLabel(initials map[string]string, owner string) string {
+	if label, ok := initials[owner]; ok {
+		return label
+	}
+	return initial(owner)
 }
 
 // initial returns the first rune of s, uppercased, as a string. It returns

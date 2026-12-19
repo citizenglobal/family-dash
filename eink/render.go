@@ -188,7 +188,7 @@ func eventEntries(events []EventRow, maxWidth int) [][]string {
 	width := maxLabelWidth(events, func(e EventRow) string { return e.Time })
 	entries := make([][]string, 0, len(events))
 	for _, e := range events {
-		entries = append(entries, wrapEntry(bodyFace, padRight(e.Time, width)+"  "+ownerInitialPrefix(e.Owner), withLocation(e.Summary, e.Location), "", maxWidth))
+		entries = append(entries, wrapEntry(bodyFace, padRight(e.Time, width)+"  "+rowOwnerPrefix(e.Initial, e.Owner), withLocation(e.Summary, e.Location), "", maxWidth))
 	}
 	return entries
 }
@@ -218,7 +218,7 @@ func upcomingEntries(upcoming []UpcomingRow, maxWidth int) [][]string {
 	width := maxLabelWidth(upcoming, func(u UpcomingRow) string { return u.Weekday })
 	entries := make([][]string, 0, len(upcoming))
 	for _, u := range upcoming {
-		entries = append(entries, wrapEntry(bodyFace, padRight(u.Weekday, width)+"  "+ownerInitialPrefix(u.Owner), withLocation(u.Summary, u.Location), ", "+u.Time, maxWidth))
+		entries = append(entries, wrapEntry(bodyFace, padRight(u.Weekday, width)+"  "+rowOwnerPrefix(u.Initial, u.Owner), withLocation(u.Summary, u.Location), ", "+u.Time, maxWidth))
 	}
 	return entries
 }
@@ -315,12 +315,16 @@ func padRight(s string, width int) string {
 	return s + strings.Repeat(" ", max(width-utf8.RuneCountInString(s), 0))
 }
 
-// ownerInitialPrefix returns "<Initial>  ", or "" when owner is empty.
-func ownerInitialPrefix(owner string) string {
+// rowOwnerPrefix returns "<label>  ", using the owner's first letter when
+// label is empty, or "" when owner is empty.
+func rowOwnerPrefix(label, owner string) string {
 	if owner == "" {
 		return ""
 	}
-	return initial(owner) + "  "
+	if label == "" {
+		label = initial(owner)
+	}
+	return label + "  "
 }
 
 // withLocation returns "<summary>, <location>", or summary alone when

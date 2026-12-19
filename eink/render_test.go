@@ -710,21 +710,23 @@ func TestLayoutSections_PaddingFromHiddenEntry(t *testing.T) {
 	checkSummaryAt(t, lines[0], "Fotbollsträning", len("Tors")+2+len("K  "))
 }
 
-func TestOwnerInitialPrefix(t *testing.T) {
+func TestRowOwnerPrefix(t *testing.T) {
 	tests := []struct {
 		name  string
+		label string
 		owner string
 		want  string
 	}{
 		{name: "owner gives initial and two spaces", owner: "Kaj", want: "K  "},
 		{name: "empty owner gives no prefix", owner: "", want: ""},
 		{name: "non-ASCII initial", owner: "Åsa", want: "Å  "},
+		{name: "label wins over first letter", label: "Am", owner: "Amadeus", want: "Am  "},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := ownerInitialPrefix(tt.owner); got != tt.want {
-				t.Errorf("ownerInitialPrefix(%q) = %q, want %q", tt.owner, got, tt.want)
+			if got := rowOwnerPrefix(tt.label, tt.owner); got != tt.want {
+				t.Errorf("rowOwnerPrefix(%q, %q) = %q, want %q", tt.label, tt.owner, got, tt.want)
 			}
 		})
 	}

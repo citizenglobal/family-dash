@@ -19,7 +19,6 @@ import (
 var templateFS embed.FS
 
 var pageTemplate = template.Must(template.New("").Funcs(template.FuncMap{
-	"ownerColor":         ownerColor,
 	"svWeekday":          svWeekday,
 	"svDateLabel":        svDateLabel,
 	"svDayLabel":         svDayLabel,
@@ -72,25 +71,13 @@ type PageData struct {
 	CurrentTime string
 	Events      []EventRow
 	Owners      []string
-	Homework    []HomeworkGroup
-	Upcoming    []UpcomingRow
-	Lunch       []string
-	Weather     *dashboard.WeatherReading
-}
-
-// ownerColors maps a known owner name to its CSS custom-property name.
-var ownerColors = map[string]string{
-	"Kaj":     "--kaj",
-	"Lillian": "--lillian",
-}
-
-// ownerColor returns the CSS custom-property name for name, or "--family"
-// if name has no dedicated color.
-func ownerColor(name string) string {
-	if color, ok := ownerColors[name]; ok {
-		return color
-	}
-	return "--family"
+	// Initials maps each owner to the label drawn before their homework
+	// (see dashboard.Initials).
+	Initials map[string]string
+	Homework []HomeworkGroup
+	Upcoming []UpcomingRow
+	Lunch    []string
+	Weather  *dashboard.WeatherReading
 }
 
 // NewPageData builds a PageData for events, homeworkEvents, upcomingEvents,
@@ -112,6 +99,7 @@ func NewPageData(events []dashboard.Event, homeworkEvents []dashboard.Event, upc
 		CurrentTime: localNow.Format("15:04"),
 		Events:      buildEventRows(events, loc),
 		Owners:      owners,
+		Initials:    dashboard.Initials(owners),
 		Homework:    buildHomeworkGroups(homeworkEvents, owners, localNow, loc),
 		Upcoming:    buildUpcomingRows(upcomingEvents, loc),
 		Lunch:       lunch,

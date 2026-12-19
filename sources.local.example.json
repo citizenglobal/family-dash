@@ -1,8 +1,12 @@
 {
   "sources": [
-    { "name": "Kaj", "type": "sportadmin", "url": "https://portalweb.sportadmin.se/webcal?id=REPLACE_ME" },
-    { "name": "Kaj", "type": "infomentor", "url": "https://infomentor.example.com/webcal?id=REPLACE_ME" }
+    { "name": "Eli", "type": "infomentor", "url": "https://infomentor.example.com/webcal?id=REPLACE_ME" },
+    { "name": "Eli", "type": "sportadmin", "url": "https://portalweb.sportadmin.se/webcal?id=REPLACE_ME" },
+    { "name": "Amadeus", "type": "infomentor", "url": "https://infomentor.example.com/webcal?id=REPLACE_ME" },
+    { "name": "Aron", "type": "schoolsoft", "url": "https://sms.schoolsoft.se/SCHOOL/rest-api/ical-feed/parent/REPLACE_ME" }
   ],
-  "school": { "name": "Nya Elementar", "rssUrl": "https://skolmaten.se/api/4/rss/day/nya-elementar?locale=en" },
+  "schools": [
+    { "name": "Nya Elementar", "rssUrl": "https://skolmaten.se/api/4/rss/day/nya-elementar?locale=en" }
+  ],
   "location": { "lat": 59.33, "lon": 18.07 }
 }
