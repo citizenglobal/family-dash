@@ -27,11 +27,26 @@ type Location struct {
 	Lon float64 `json:"lon"`
 }
 
-// Config is the top-level shape of the sources config file.
+// Config is the top-level shape of the sources config file. School is the
+// original single-school setting; Schools lists several. Use AllSchools to
+// read both.
 type Config struct {
 	Sources  []Source `json:"sources"`
 	School   School   `json:"school"`
+	Schools  []School `json:"schools"`
 	Location Location `json:"location"`
+}
+
+// AllSchools returns the configured schools that have a lunch feed: School
+// first, if set, then Schools in order.
+func (c Config) AllSchools() []School {
+	var schools []School
+	for _, s := range append([]School{c.School}, c.Schools...) {
+		if s.RSSURL != "" {
+			schools = append(schools, s)
+		}
+	}
+	return schools
 }
 
 // Load reads and parses the sources config file at path. The error

@@ -455,6 +455,30 @@ func TestRender(t *testing.T) {
 			},
 			want: []string{"11°", "SMHI", "Sol", "torrt idag", "H&ouml;gst idag: 13°"},
 		},
+		{
+			name: "homework uses the shared-initial labels",
+			data: PageData{
+				Weekday:   "Friday",
+				DateLabel: "18 September",
+				Owners:    []string{"Amadeus", "Aron"},
+				Initials:  map[string]string{"Amadeus": "Am", "Aron": "Ar"},
+				Homework: []HomeworkGroup{
+					{Owner: "Amadeus", Items: []HomeworkRow{{Summary: "Läxa matte", DayLabel: "Due today"}}},
+					{Owner: "Aron", Items: []HomeworkRow{{Summary: "Läxa svenska", DayLabel: "Due today"}}},
+				},
+			},
+			want: []string{"<b>Am</b>", "<b>Ar</b>"},
+		},
+		{
+			name: "homework falls back to the first letter",
+			data: PageData{
+				Weekday:   "Friday",
+				DateLabel: "18 September",
+				Owners:    []string{"Kaj"},
+				Homework:  []HomeworkGroup{{Owner: "Kaj", Items: []HomeworkRow{{Summary: "Läxa", DayLabel: "Due today"}}}},
+			},
+			want: []string{"<b>K</b>"},
+		},
 	}
 
 	for _, tt := range tests {

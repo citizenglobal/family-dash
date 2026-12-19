@@ -91,6 +91,7 @@ HTML output is Swedish.
   or `svMonths` silently passes through as English rather than failing —
   intentional (templates can't propagate errors), but means a typo in a
   map key degrades to English text rather than a build/test failure.
-- `ownerColor` is still registered in the FuncMap and defined in `page.go`,
-  but as of this redesign nothing in `page.html.tmpl` calls it — left in
-  place since the task scope only called for removing `dict`.
+- `ownerColor` and the `--kaj`/`--lillian` map were removed (Dec 2026, fork
+  for new owners); nothing in the template used them. Homework rows use
+  `PageData.Initials` (`dashboard.Initials`), falling back to
+  `ownerInitial` when an owner has no entry.

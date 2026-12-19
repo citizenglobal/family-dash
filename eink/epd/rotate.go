@@ -1,7 +1,7 @@
 // Package epd is the e-paper panel adapter for the Waveshare 7.5" V2. It
 // turns the portrait frames drawn by eink.Render into the panel's native
 // landscape orientation (ADR-0004). The hardware driver is only built on
-// linux/arm; on other platforms New returns an error.
+// linux/arm or linux/arm64; on other platforms New returns an error.
 package epd
 
 import (

@@ -1,4 +1,4 @@
-# Build, deploy and run family-dash on the Raspberry Pi Zero W.
+# Build, deploy and run family-dash on a Raspberry Pi Zero 2 W (or Zero W).
 # `make help` lists the targets. Everything runs from your Mac over SSH.
 HOST      ?= familydash
 # Install directory on the Pi, relative to the login user's home.
@@ -6,6 +6,10 @@ DIR       ?= family-dash
 CONFIG    ?= sources.local.json
 BIN       := family-dashboard-pi
 SERVICE   := family-dashboard
+# Pi CPU: the defaults suit a Zero 2 W on 32-bit Raspberry Pi OS Lite.
+# Original Zero W: make deploy PI_GOARM=6. 64-bit OS: make deploy PI_GOARCH=arm64.
+PI_GOARCH ?= arm
+PI_GOARM  ?= 7
 SSH       := ssh $(HOST)
 
 .DEFAULT_GOAL := help
@@ -23,8 +27,8 @@ test: ## Run the tests (sensors/test.sh)
 lint: ## Run the linter (sensors/lint.sh)
 	sh sensors/lint.sh
 
-build-pi: ## Cross-compile the Pi binary (ARMv6, no cgo)
-	GOOS=linux GOARCH=arm GOARM=6 CGO_ENABLED=0 go build -o $(BIN) ./cmd/family-dashboard
+build-pi: ## Cross-compile the Pi binary (ARMv7 for the Zero 2 W by default, no cgo)
+	GOOS=linux GOARCH=$(PI_GOARCH) GOARM=$(PI_GOARM) CGO_ENABLED=0 go build -o $(BIN) ./cmd/family-dashboard
 	@ls -l $(BIN)
 
 push-binary: build-pi ## Copy the binary to the Pi (atomic rename; the old one keeps running until restart)

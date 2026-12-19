@@ -50,8 +50,9 @@ below).
   DAGAR); only the header owners line spells the names out. IDAG rows
   read `<time|heldag>  <Initial>  <summary>[, <location>]` and KOMMANDE
   DAGAR rows `<weekday>  <Initial>  <summary>[, <location>], <time|heldag>`;
-  `ownerInitialPrefix` gives the initial and two spaces, or nothing when
-  there is no owner. LÄXOR OCH PROV rows start with the initial
+  `rowOwnerPrefix(label, owner)` gives the row's `Initial` label (or the
+  owner's first letter when the label is empty) and two spaces, or nothing
+  when there is no owner. LÄXOR OCH PROV rows start with the initial
   (`HomeworkGroup.Initial`). Only IDAG and KOMMANDE DAGAR have a
   variable-width first label, so only they pad it: the time/weekday
   label is right-padded with spaces (`padRight`, `maxLabelWidth`) to the
@@ -118,10 +119,11 @@ below).
   live in `eink/layout.go`; tweak the layout there, not in `render.go`.
 
 ## Gotchas & Failure Modes
-- Owners are identified by initial only in the entry sections, so two
-  family members whose names start with the same letter would be
-  indistinguishable there. Today's owners (Kaj, Lillian) do not clash;
-  this is not handled yet.
+- Owners are identified by label only in the entry sections. Labels come
+  from `dashboard.Initials`: one letter, or more when owners share a first
+  letter ("Amadeus" -> "Am", "Aron" -> "Ar"). A longer label makes that
+  row's prefix wider; LÄXOR OCH PROV rows of different owners are then not
+  aligned in one column.
 - The panel is landscape-native (800x480). The driver adapter alone
   rotates the portrait frame by 90 degrees and maps partial-refresh rects
   (e.g. `ClockRect()`) to native coordinates (ADR-0004); the portrait

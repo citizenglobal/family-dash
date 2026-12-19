@@ -3,6 +3,22 @@
 How to prepare the Raspberry Pi that will host the dashboard and, later, drive the Waveshare 7.5" e-Paper screen. Written
 from the first setup session (Nov 2026). Steps marked **not yet verified** have not been run on the real hardware (so far: sections 1-8 verified).
 
+## Raspberry Pi Zero 2 W (this fork)
+
+This fork runs on a **Zero 2 W** with the same Waveshare 7.5" V2 HAT. The steps below were written for the original Zero
+W; on the Zero 2 W they apply with these changes (**not yet verified on the hardware**):
+
+- **Imager:** choose device **Raspberry Pi Zero 2 W** and **Raspberry Pi OS Lite (32-bit)**. The 32-bit image leaves
+  more of the 512 MB RAM free; 64-bit Lite also works (see the build note below).
+- **Card check (section 2.7):** a 32-bit image for the Zero 2 W contains `kernel7.img` and `bcm2710-rpi-zero-2-w.dtb`
+  (not `kernel.img` / `bcm2708-rpi-zero-w.dtb`).
+- **Build:** `make build-pi` / `make deploy` now build for ARMv7 (`PI_GOARCH=arm PI_GOARM=7`), which suits the Zero 2 W
+  on 32-bit Raspberry Pi OS. On a 64-bit OS run `make deploy PI_GOARCH=arm64`; on an original Zero W run
+  `make deploy PI_GOARM=6`. The manual commands in sections 7 and 8 take the same `GOARM`/`GOARCH` values.
+- **Power:** the Zero 2 W draws more than the Zero W; use a good 5 V / 2.5 A supply on **PWR IN**.
+- **Wi-Fi:** the Zero 2 W is also 2.4 GHz only.
+- Everything else (SPI, the HAT switches, the `spi`/`gpio` groups, the service, updates) is the same.
+
 ## Hardware
 
 - Raspberry Pi Zero W with the 40-pin GPIO header soldered on (the screen's driver board plugs onto it).

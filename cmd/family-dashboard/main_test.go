@@ -155,6 +155,10 @@ func TestBuildSource(t *testing.T) {
 			cfg:  config.Source{Name: "alice", Type: "infomentor", URL: "https://example.com/feed.ics"},
 		},
 		{
+			name: "known type schoolsoft",
+			cfg:  config.Source{Name: "alice", Type: "schoolsoft", URL: "https://example.com/feed.ics"},
+		},
+		{
 			name:    "unknown type",
 			cfg:     config.Source{Name: "bob", Type: "carrier-pigeon", URL: "https://example.com/feed.ics"},
 			wantErr: true,
@@ -201,6 +205,16 @@ func TestBuildAdapters(t *testing.T) {
 			wantOwners:  []string{"alice"},
 			wantLunch:   true,
 			wantWeather: true,
+		},
+		{
+			name: "several schools in the schools list",
+			cfg: config.Config{
+				Schools: []config.School{
+					{Name: "Nya Elementar", RSSURL: "https://example.com/a.rss"},
+					{Name: "STEG", RSSURL: "https://example.com/b.rss"},
+				},
+			},
+			wantLunch: true,
 		},
 		{
 			name: "no lunch feed or weather location",

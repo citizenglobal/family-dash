@@ -158,7 +158,7 @@
   {{end}}
   {{range $group := .Homework}}
   {{range $group.Items}}
-  <div class="row"><b>{{ownerInitial $group.Owner}}</b>&nbsp;&nbsp;{{.Summary}}{{if .IsProv}} <span class="muted">(Prov)</span>{{end}} &ndash; {{svDayLabel .DayLabel}}</div>
+  <div class="row"><b>{{with index $.Initials $group.Owner}}{{.}}{{else}}{{ownerInitial $group.Owner}}{{end}}</b>&nbsp;&nbsp;{{.Summary}}{{if .IsProv}} <span class="muted">(Prov)</span>{{end}} &ndash; {{svDayLabel .DayLabel}}</div>
   {{end}}
   {{end}}
 

@@ -370,3 +370,35 @@ func TestNewView_FeedNotice(t *testing.T) {
 		})
 	}
 }
+
+func TestNewView_SharedInitials(t *testing.T) {
+	owners := []string{"Eli", "Amadeus", "Aron"}
+	events := []dashboard.Event{{Summary: "Fotboll", Owner: "Eli", Start: utc(time.September, 16, 15, 0)}}
+	homework := []dashboard.Event{
+		{Summary: "Läxa matte", Owner: "Amadeus", Start: utc(time.September, 16, 6, 0)},
+		{Summary: "Läxa svenska", Owner: "Aron", Start: utc(time.September, 16, 6, 0)},
+	}
+	upcoming := []dashboard.Event{{Summary: "Konsert", Owner: "Aron", Start: utc(time.September, 17, 16, 0)}}
+	problems := []dashboard.FeedProblem{{Owner: "Amadeus"}, {Owner: "Aron"}}
+
+	view, err := NewView(events, homework, upcoming, owners, nil, nil, problems, testNow)
+	if err != nil {
+		t.Fatalf("NewView: %v", err)
+	}
+	if got := view.Events[0].Initial; got != "E" {
+		t.Errorf("Events[0].Initial = %q, want %q", got, "E")
+	}
+	var gotGroups []string
+	for _, g := range view.Homework {
+		gotGroups = append(gotGroups, g.Initial)
+	}
+	if want := []string{"Am", "Ar"}; !reflect.DeepEqual(gotGroups, want) {
+		t.Errorf("Homework initials = %q, want %q", gotGroups, want)
+	}
+	if got := view.Upcoming[0].Initial; got != "Ar" {
+		t.Errorf("Upcoming[0].Initial = %q, want %q", got, "Ar")
+	}
+	if want := "Kalender saknas: Am, Ar"; view.FeedNotice != want {
+		t.Errorf("FeedNotice = %q, want %q", view.FeedNotice, want)
+	}
+}

@@ -3,6 +3,7 @@ package config_test
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"family-dashboard/config"
@@ -66,4 +67,27 @@ func TestLoadSources(t *testing.T) {
 			t.Fatalf("Load(%q) = nil error, want error", f.Name())
 		}
 	})
+}
+
+func TestAllSchools(t *testing.T) {
+	nya := config.School{Name: "Nya Elementar", RSSURL: "https://example.com/nya"}
+	steg := config.School{Name: "STEG", RSSURL: "https://example.com/steg"}
+	tests := []struct {
+		name string
+		cfg  config.Config
+		want []config.School
+	}{
+		{name: "none", cfg: config.Config{}, want: nil},
+		{name: "single school setting", cfg: config.Config{School: nya}, want: []config.School{nya}},
+		{name: "schools list", cfg: config.Config{Schools: []config.School{nya, steg}}, want: []config.School{nya, steg}},
+		{name: "school then schools", cfg: config.Config{School: nya, Schools: []config.School{steg}}, want: []config.School{nya, steg}},
+		{name: "entries without a feed are skipped", cfg: config.Config{School: config.School{Name: "x"}, Schools: []config.School{{Name: "y"}, steg}}, want: []config.School{steg}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := tt.cfg.AllSchools(); !slices.Equal(got, tt.want) {
+				t.Errorf("AllSchools() = %+v, want %+v", got, tt.want)
+			}
+		})
+	}
 }

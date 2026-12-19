@@ -600,3 +600,10 @@ Plan written but not approved by human.
 
 
 **Run metrics:** 6 driver call(s), $1.8439, session ec1bd4ea-f1c4-495d-b3e6-088d2d84e8e5, cache read 1039791 / write 221846 / input 64 (share 82%)
+
+## 2026-12-19 — Fork: new family (Eli, Amadeus, Aron), SchoolSoft, two schools, Pi Zero 2 W
+
+- New source type `schoolsoft` (SchoolSoft's ICS parent feed), parsed by `webcal` like InfoMentor and SportAdmin. Not yet checked against a live SchoolSoft feed: homework/prov detection still keys on "läxa" in the summary and "prov" in the description, which may not match SchoolSoft's wording.
+- `dashboard.Initials` (`owner.go`) gives each owner a label that tells owners with the same first letter apart ("Am"/"Ar"). Used by the e-paper view (`EventRow.Initial`, `UpcomingRow.Initial`, `HomeworkGroup.Initial`, feed notice) and the web page (`PageData.Initials`). `ownerInitialPrefix` became `rowOwnerPrefix(label, owner)`. The unused `ownerColor` map (Kaj/Lillian) was removed.
+- Lunch for several schools: config `schools` list next to the old `school` (`Config.AllSchools`), combined by `dashboard.SchoolLunches`; with more than one school each school's dishes follow a "<School>:" line. One failing school is logged and skipped.
+- Pi Zero 2 W: `make build-pi` now builds ARMv7 by default (`PI_GOARCH`/`PI_GOARM`, `PI_GOARM=6` for the original Zero W); the `epd` adapter also builds for linux/arm64. Zero 2 W notes added to `docs/raspberry-pi-setup.md`, not yet verified on hardware.
