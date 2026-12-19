@@ -6,8 +6,7 @@
     { "name": "Aron", "type": "schoolsoft", "url": "https://sms.schoolsoft.se/SCHOOL/rest-api/ical-feed/parent/REPLACE_ME" }
   ],
   "schools": [
-    { "name": "Nya Elementar", "rssUrl": "https://skolmaten.se/api/4/rss/day/nya-elementar?locale=en" },
-    { "name": "STEG", "rssUrl": "REPLACE_ME_WITH_THE_SKOLMATEN_RSS_URL_FOR_STEG" }
+    { "name": "Nya Elementar", "rssUrl": "https://skolmaten.se/api/4/rss/day/nya-elementar?locale=en" }
   ],
   "location": { "lat": 59.33, "lon": 18.07 }
 }
